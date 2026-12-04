@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cougar Clubhouse</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
+<style>
+  :root {
+    --navy: #0b2341; --navy-2: #13325c; --red: #c8102e; --ink: #16202e; --muted: #5d6b7e;
+    --line: #e3e8ef; --paper: #ffffff; --bg: #f3f5f8; --stripe: #f8fafc;
+    --lo: #3661ad; --mid: #b9bec6; --hi: #d82129;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--navy-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .display { font-family: Oswald, Impact, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+
+  header.top { background: var(--navy); color: #fff; border-bottom: 4px solid var(--red); }
+  header.top .wrap { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
+  .logo { width: 38px; height: 38px; border-radius: 50%; background: var(--red); display: grid; place-items: center; font: 700 17px Oswald, sans-serif; color: #fff; border: 2px solid #fff; flex: none; }
+  .brand { font: 700 22px/1 Oswald, sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+  .brand small { display: block; font: 500 11px/1.4 -apple-system, sans-serif; letter-spacing: .08em; opacity: .75; margin-top: 3px; }
+  nav.tabs { margin-left: auto; display: flex; gap: 4px; }
+  nav.tabs a { color: #cfd8e6; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+  nav.tabs a.on, nav.tabs a:hover { background: var(--navy-2); color: #fff; text-decoration: none; }
+
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  main.wrap { padding: 16px; }
+  .banner { background: #fff7e0; border: 1px solid #f0d58a; color: #6b5200; padding: 9px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font: 600 18px Oswald, sans-serif; text-transform: uppercase; letter-spacing: .03em; color: var(--navy); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card h2 .sub { font: 500 12px -apple-system, sans-serif; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-left: auto; }
+  select, .seg button { font: 600 13px -apple-system, sans-serif; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; cursor: pointer; }
+  .seg button.on { background: var(--navy); color: #fff; }
+
+  /* tables, Baseball Reference style */
+  .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.stats { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.stats th, table.stats td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+  table.stats th { background: #eef2f7; color: var(--navy); font-weight: 700; position: sticky; top: 0; cursor: pointer; user-select: none; }
+  table.stats th:first-child, table.stats td:first-child { text-align: left; position: sticky; left: 0; background: inherit; }
+  table.stats thead th:first-child { background: #eef2f7; z-index: 2; }
+  table.stats tbody tr:nth-child(even) { background: var(--stripe); }
+  table.stats tbody tr { background: #fff; }
+  table.stats tfoot td { font-weight: 700; border-top: 2px solid var(--navy); background: #fff; }
+  table.stats th.sorted::after { content: " ▾"; color: var(--red); }
+  table.stats th.sorted.asc::after { content: " ▴"; }
+  .lead { font-weight: 700; color: var(--red); }
+
+  /* player header */
+  .phead { display: flex; gap: 16px; align-items: center; }
+  .jersey { width: 72px; height: 72px; border-radius: 14px; background: var(--navy); color: #fff; display: grid; place-items: center; font: 700 30px Oswald, sans-serif; border-bottom: 5px solid var(--red); flex: none; }
+  .pname { font: 700 28px/1.1 Oswald, sans-serif; text-transform: uppercase; color: var(--navy); margin: 0; }
+  .pmeta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .pmeta b { color: var(--ink); font-weight: 600; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; text-align: center; min-width: 64px; }
+  .chip .v { font: 700 18px Oswald, sans-serif; color: var(--navy); }
+  .chip .k { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+
+  /* Savant percentile bars */
+  .pct-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 760px) { .pct-grid { grid-template-columns: 1fr 1fr; column-gap: 36px; } }
+  .pct-row { display: grid; grid-template-columns: 78px 1fr 58px; align-items: center; gap: 10px; }
+  .pct-label { font-size: 12px; font-weight: 700; color: var(--ink); text-align: right; }
+  .pct-track { position: relative; height: 10px; background: #edf0f4; border-radius: 6px; }
+  .pct-track::before, .pct-track::after { content: ""; position: absolute; top: -3px; bottom: -3px; width: 1px; background: #d3d9e1; }
+  .pct-track::before { left: 50%; }
+  .pct-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+  .pct-dot { position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 12px -apple-system, sans-serif; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .pct-val { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pct-legend { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .08em; margin: 2px 0 12px 88px; max-width: 420px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .back { display: inline-block; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
+  .w { color: #1b7a3a; font-weight: 700; } .l { color: var(--red); font-weight: 700; }
+  @media (max-width: 560px) { .brand { font-size: 19px; } nav.tabs a { padding: 6px 7px; font-size: 12px; } .pname { font-size: 23px; } .jersey { width: 60px; height: 60px; font-size: 25px; } }
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo">C</div>
+  <div class="brand">Cougar Clubhouse<small>CLEARY BASEBALL · STATS &amp; PERCENTILES</small></div>
+  <nav class="tabs"><a href="#staff" data-tab="staff">Staff</a><a href="#opponents" data-tab="opponents">Opponents</a></nav>
+</div></header>
+<main class="wrap" id="app"><div class="empty">Loading…</div></main>
+
+<script>
+/* ============================ stat math (mirrors scraper/stats.py) ============================ */
+const STATS = {
+  era:        { label: "ERA",       hib: false, fmt: v => v.toFixed(2) },
+  fip:        { label: "FIP",       hib: false, fmt: v => v.toFixed(2) },
+  whip:       { label: "WHIP",      hib: false, fmt: v => v.toFixed(2) },
+  k_pct:      { label: "K%",        hib: true,  fmt: v => (v * 100).toFixed(1) + "%" },
+  bb_pct:     { label: "BB%",       hib: false, fmt: v => (v * 100).toFixed(1) + "%" },
+  k_bb_pct:   { label: "K-BB%",     hib: true,  fmt: v => (v * 100).toFixed(1) + "%" },
+  k9:         { label: "K/9",       hib: true,  fmt: v => v.toFixed(1) },
+  bb9:        { label: "BB/9",      hib: false, fmt: v => v.toFixed(1) },
+  h9:         { label: "H/9",       hib: false, fmt: v => v.toFixed(1) },
+  hr9:        { label: "HR/9",      hib: false, fmt: v => v.toFixed(2) },
+  opp_avg:    { label: "Opp AVG",   hib: false, fmt: v => v.toFixed(3).replace(/^0/, "") },
+  strike_pct: { label: "Strike%",   hib: true,  fmt: v => (v * 100).toFixed(1) + "%" },
+  p_per_bf:   { label: "P/PA",      hib: false, fmt: v => v.toFixed(2) },
+};
+const PCT_ORDER = ["era", "fip", "whip", "k_pct", "bb_pct", "k_bb_pct", "opp_avg", "h9", "hr9", "strike_pct", "p_per_bf"];
+
+function rates(t, fipC = 3.2) {
+  const n = k => (t[k] == null ? null : +t[k]);
+  const outs = n("outs"), bf = n("bf"), ip = outs ? outs / 3 : null, r = {};
+  r.era = ip && n("er") != null ? n("er") * 9 / ip : null;
+  r.whip = ip && n("h") != null ? (n("h") + n("bb")) / ip : null;
+  r.fip = ip && n("hr") != null ? (13 * n("hr") + 3 * (n("bb") + (n("hbp") || 0)) - 2 * n("so")) / ip + fipC : null;
+  for (const [k, s] of [["k9", "so"], ["bb9", "bb"], ["h9", "h"], ["hr9", "hr"]]) r[k] = ip && n(s) != null ? n(s) * 9 / ip : null;
+  r.k_pct = bf ? n("so") / bf : null; r.bb_pct = bf ? n("bb") / bf : null; r.k_bb_pct = bf ? (n("so") - n("bb")) / bf : null;
+  r.opp_avg = n("ab") ? n("h") / n("ab") : null;
+  r.strike_pct = n("pitches") ? n("strikes") / n("pitches") : null;
+  r.p_per_bf = n("pitches") && bf ? n("pitches") / bf : null;
+  return r;
+}
+const ip = outs => outs == null ? "—" : `${Math.floor(outs / 3)}.${outs % 3}`;
+const f = (k, v) => v == null || isNaN(v) ? "—" : STATS[k].fmt(v);
+const sum = (rows, k) => rows.reduce((a, r) => a + (+r[k] || 0), 0);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function pctColor(p) { // Savant: blue (poor) -> gray (avg) -> red (great)
+  const lerp = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+  const lo = [54, 97, 173], mid = [185, 190, 198], hi = [216, 33, 41];
+  const c = p < 50 ? lerp(lo, mid, p / 50) : lerp(mid, hi, (p - 50) / 50);
+  return `rgb(${c.join(",")})`;
+}
+
+/* ============================ data layer ============================ */
+const CFG = window.CLUBHOUSE_CONFIG || {};
+const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+let sb = null;
+
+async function initDb() {
+  if (!LIVE) return;
+  await new Promise((ok, bad) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+  });
+  sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+}
+async function q(table, build) {
+  let query = sb.from(table).select(build.select || "*");
+  for (const [col, val] of build.eq || []) query = query.eq(col, val);
+  const { data, error } = await query.limit(5000);
+  if (error) throw error;
+  return data;
+}
+
+const DB = {
+  async teams() { return LIVE ? q("teams", {}) : DEMO.teams; },
+  async players(teamId) { return LIVE ? q("players", { eq: [["team_id", teamId]] }) : DEMO.players.filter(p => p.team_id === teamId); },
+  async player(id) { return LIVE ? (await q("players", { eq: [["id", id]] }))[0] : DEMO.players.find(p => p.id === id); },
+  async seasonsForTeam(teamId) {
+    if (!LIVE) return DEMO.seasonTotals().filter(s => s.team_id === teamId);
+    const box = await q("pitching_seasons", { eq: [["team_id", teamId]] });
+    if (teamId === CFG.TEAM_ID) return box;
+    const ext = await q("pitching_seasons_external", { eq: [["team_id", teamId]] });
+    return ext.length ? ext : box;
+  },
+  async seasonsForPlayer(id) {
+    if (!LIVE) return DEMO.seasonTotals().filter(s => s.player_id === id);
+    const box = await q("pitching_seasons", { eq: [["player_id", id]] });
+    const ext = await q("pitching_seasons_external", { eq: [["player_id", id]] });
+    const by = {}; for (const r of box) by[r.season] = r;
+    for (const r of ext) if (!by[r.season] || r.team_id !== CFG.TEAM_ID) by[r.season] = r;
+    return Object.values(by);
+  },
+  async gameLog(id) {
+    if (!LIVE) return DEMO.lines.filter(l => l.player_id === id).map(l => ({ ...l, games: DEMO.games[l.game_id] }));
+    return q("pitching_lines", { select: "*, games(*)", eq: [["player_id", id]] });
+  },
+  async percentiles(id) { return LIVE ? q("percentiles", { eq: [["player_id", id]] }) : DEMO.percentiles.filter(p => p.player_id === id); },
+};
+
+/* ============================ sample data (only used before Supabase is connected) ============================ */
+const DEMO = (() => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const ri = (a, b) => Math.floor(a + rnd() * (b - a + 1));
+  const names = [["Sample", "Starter", "RHP", "R/R", "Sr."], ["Demo", "Lefty", "LHP", "L/L", "Jr."], ["Test", "Closer", "RHP", "R/R", "So."],
+    ["Mock", "Swingman", "RHP", "S/R", "Jr."], ["Placeholder", "Arm", "LHP", "L/L", "Fr."], ["Example", "Reliever", "RHP", "R/R", "So."],
+    ["Preview", "Righty", "RHP", "R/R", "Sr."], ["Fake", "Sidearm", "RHP", "R/R", "Jr."]];
+  const opps = ["Lawrence Tech", "Concordia (MI)", "Cornerstone (MI)", "Madonna", "Siena Heights", "Lourdes", "Aquinas (MI)", "Indiana Tech", "Rochester Christian", "Michigan-Dearborn", "Rio Grande", "Alma"];
+  const teams = [{ id: "cleary", name: "Cleary", level: "NAIA", conference: "WHAC", is_cleary: true },
+    ...opps.map(o => ({ id: o.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""), name: o, level: "NAIA", conference: "WHAC" }))];
+  const players = names.map(([fn, ln, pos, bt, yr], i) => ({ id: `cleary:${fn}-${ln}`.toLowerCase(), team_id: "cleary", name: `${fn} ${ln}`,
+    number: String(10 + i * 4), position: pos, bats: bt[0], throws: bt[2], class_year: yr, height: `6-${ri(0, 4)}`, weight: String(ri(175, 215)), hometown: "Sample, Mich." }));
+  const games = {}, lines = [];
+  for (const season of [2024, 2025, 2026]) {
+    for (let gi = 0; gi < 40; gi++) {
+      const d = new Date(season, 1, 14 + Math.floor(gi * 2.2)); const id = `${season}-${gi}`;
+      const opp = teams[1 + (gi % opps.length)]; const home = rnd() > .5;
+      const cs = ri(1, 12), os = ri(0, 10);
+      games[id] = { id, season, game_date: d.toISOString().slice(0, 10), home_name: home ? "Cleary (MI)" : opp.name, away_name: home ? opp.name : "Cleary (MI)",
+        home_team_id: home ? "cleary" : opp.id, away_team_id: home ? opp.id : "cleary", home_score: home ? cs : os, away_score: home ? os : cs };
+      const starter = players[gi % 4]; const used = [starter, players[4 + (gi % 4)]];
+      used.forEach((p, k) => {
+        if (season === 2024 && p.class_year === "Fr.") return;
+        const outs = k === 0 ? ri(9, 21) : ri(2, 9), bf = Math.round(outs * (1.25 + rnd() * .35)) + ri(0, 2);
+        const so = Math.round(bf * (.12 + rnd() * .2)), bb = Math.round(bf * (.04 + rnd() * .1)), h = Math.round((bf - so - bb) * (.2 + rnd() * .15));
+        const er = Math.max(0, Math.round(h * (.3 + rnd() * .5) + bb * .2 - 1)); const pitches = Math.round(bf * (3.6 + rnd() * .7));
+        lines.push({ game_id: id, player_id: p.id, team_id: "cleary", opponent_id: opp.id, season, game_date: games[id].game_date, started: k === 0,
+          decision: k === 0 && cs > os && rnd() > .3 ? "W" : k === 0 && cs < os ? "L" : k === 1 && cs > os && cs - os <= 3 && rnd() > .5 ? "S" : null,
+          outs, h, r: er + ri(0, 1), er, bb, so, hr: rnd() > .85 ? 1 : 0, hbp: rnd() > .8 ? 1 : 0, bf, ab: bf - bb - 1, pitches, strikes: Math.round(pitches * (.58 + rnd() * .1)) });
+      });
+    }
+  }
+  const seasonTotals = () => {
+    const by = {};
+    for (const l of lines) {
+      const k = l.player_id + "|" + l.season;
+      const t = by[k] ||= { player_id: l.player_id, team_id: l.team_id, season: l.season, app: 0, gs: 0, w: 0, l: 0, sv: 0 };
+      t.app++; if (l.started) t.gs++; if (l.decision === "W") t.w++; if (l.decision === "L") t.l++; if (l.decision === "S") t.sv++;
+      for (const s of ["outs", "h", "r", "er", "bb", "so", "hr", "hbp", "bf", "ab", "pitches", "strikes"]) t[s] = (t[s] || 0) + l[s];
+    }
+    return Object.values(by);
+  };
+  const percentiles = [];
+  for (const t of seasonTotals()) {
+    const r = rates(t);
+    for (const pool of ["NAIA", "NAIA Playoff (2021+)"]) for (const stat of PCT_ORDER) {
+      if (r[stat] == null) continue;
+      const base = { era: [6.5, 2.5], fip: [6, 3], whip: [1.9, 1.1], k_pct: [.15, .3], bb_pct: [.15, .07], k_bb_pct: [.02, .2], opp_avg: [.32, .22], h9: [11, 7], hr9: [1.2, .3], strike_pct: [.58, .66], p_per_bf: [4.2, 3.6] }[stat];
+      let p = (r[stat] - base[0]) / (base[1] - base[0]) * 100; if (pool !== "NAIA") p -= 12;
+      percentiles.push({ player_id: t.player_id, season: t.season, pool, stat, value: r[stat], percentile: Math.max(1, Math.min(99, Math.round(p))), pool_size: pool === "NAIA" ? 1840 : 1210 });
+    }
+  }
+  return { teams, players, games, lines, seasonTotals, percentiles };
+})();
+
+/* ============================ views ============================ */
+const app = document.getElementById("app");
+const banner = () => LIVE ? "" : `<div class="banner"><b>Preview with sample data.</b> These names and numbers are made up. Real Cleary stats load once the database is connected and the first refresh runs.</div>`;
+let state = { season: CFG.DEFAULT_SEASON || 2026, pool: "NAIA" };
+
+function sortable(table) {
+  table.querySelectorAll("th").forEach((th, idx) => th.addEventListener("click", () => {
+    const body = table.tBodies[0], rows = [...body.rows];
+    const asc = th.classList.contains("sorted") && !th.classList.contains("asc");
+    table.querySelectorAll("th").forEach(h => h.classList.remove("sorted", "asc"));
+    th.classList.add("sorted"); if (asc) th.classList.add("asc");
+    const val = r => { const c = r.cells[idx]; const v = c.dataset.v ?? c.textContent; const n = parseFloat(v); return isNaN(n) ? v : n; };
+    rows.sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1); });
+    rows.forEach(r => body.appendChild(r));
+  }));
+}
+
+async function staffView(teamId = CFG.TEAM_ID) {
+  const [players, seasons, teams] = await Promise.all([DB.players(teamId), DB.seasonsForTeam(teamId), DB.teams()]);
+  const team = teams.find(t => t.id === teamId) || { name: teamId };
+  const years = [...new Set(seasons.map(s => s.season))].sort((a, b) => b - a);
+  if (!years.includes(state.season) && years.length) state.season = years[0];
+  const rows = seasons.filter(s => s.season === state.season && (s.outs || 0) > 0);
+  const byId = Object.fromEntries(players.map(p => [p.id, p]));
+  const isCleary = teamId === CFG.TEAM_ID;
+  const tr = rows.map(s => {
+    const p = byId[s.player_id] || { name: s.player_id.split(":")[1] }, r = rates(s);
+    return `<tr><td><a href="#${pHash(s.player_id)}">${esc(p.name)}</a></td>
+      <td>${esc(p.class_year || "")}</td><td>${esc(p.throws || "")}</td>
+      <td>${s.app ?? ""}</td><td>${s.gs ?? ""}</td><td>${s.w ?? 0}-${s.l ?? 0}</td><td>${s.sv ?? 0}</td>
+      <td data-v="${s.outs}">${ip(s.outs)}</td><td>${f("era", r.era)}</td><td>${f("fip", r.fip)}</td><td>${f("whip", r.whip)}</td>
+      <td data-v="${r.k_pct}">${f("k_pct", r.k_pct)}</td><td data-v="${r.bb_pct}">${f("bb_pct", r.bb_pct)}</td><td>${f("k9", r.k9)}</td><td>${f("bb9", r.bb9)}</td>
+      <td>${f("opp_avg", r.opp_avg)}</td><td data-v="${r.strike_pct}">${f("strike_pct", r.strike_pct)}</td></tr>`;
+  }).join("");
+  const tot = {}; for (const k of ["app", "gs", "w", "l", "sv", "outs", "h", "er", "bb", "so", "hr", "hbp", "bf", "ab", "pitches", "strikes"]) tot[k] = sum(rows, k);
+  const rt = rates(tot);
+  app.innerHTML = `${banner()}
+  <div class="card"><h2>${esc(team.name)} Pitching <span class="sub">${isCleary ? "Tap a pitcher for his page" : esc(team.level || "")}</span>
+    <div class="controls"><select id="season">${years.map(y => `<option ${y === state.season ? "selected" : ""}>${y}</option>`).join("")}</select></div></h2>
+    <div class="tscroll"><table class="stats" id="staff"><thead><tr><th>Pitcher</th><th>Yr</th><th>T</th><th>G</th><th>GS</th><th>W-L</th><th>SV</th><th>IP</th><th>ERA</th><th>FIP</th><th>WHIP</th><th>K%</th><th>BB%</th><th>K/9</th><th>BB/9</th><th>Opp AVG</th><th>Strike%</th></tr></thead>
+    <tbody>${tr || `<tr><td colspan="17" class="empty">No pitching for ${state.season} yet.</td></tr>`}</tbody>
+    <tfoot><tr><td>Team</td><td></td><td></td><td>${tot.app}</td><td>${tot.gs}</td><td>${tot.w}-${tot.l}</td><td>${tot.sv}</td><td>${ip(tot.outs)}</td><td>${f("era", rt.era)}</td><td>${f("fip", rt.fip)}</td><td>${f("whip", rt.whip)}</td><td>${f("k_pct", rt.k_pct)}</td><td>${f("bb_pct", rt.bb_pct)}</td><td>${f("k9", rt.k9)}</td><td>${f("bb9", rt.bb9)}</td><td>${f("opp_avg", rt.opp_avg)}</td><td>${f("strike_pct", rt.strike_pct)}</td></tr></tfoot></table></div>
+    <div class="note">Click any column header to sort. Strike% comes from box-score pitch counts.</div></div>`;
+  document.getElementById("season").onchange = e => { state.season = +e.target.value; staffView(teamId); };
+  sortable(document.getElementById("staff"));
+}
+
+async function opponentsView() {
+  const teams = (await DB.teams()).filter(t => !t.is_cleary).sort((a, b) => a.name.localeCompare(b.name));
+  app.innerHTML = `${banner()}<div class="card"><h2>Opponents <span class="sub">Every team on Cleary's schedule</span></h2>
+    <div class="tscroll"><table class="stats"><thead><tr><th>Team</th><th>Level</th><th>Conference</th></tr></thead><tbody>
+    ${teams.map(t => `<tr><td><a href="#t-${esc(t.id)}">${esc(t.name)}</a></td><td>${esc(t.level || "")}</td><td>${esc(t.conference || "")}</td></tr>`).join("")}
+    </tbody></table></div><div class="note">Full opponent pages (their whole staff + percentiles) come in Phase 3.</div></div>`;
+}
+
+function percentileBars(pcts, season, pool) {
+  const rows = PCT_ORDER.map(stat => pcts.find(p => p.stat === stat && p.season === season && p.pool === pool)).filter(Boolean);
+  if (!rows.length) return `<div class="empty">No percentiles for this season and comparison group yet. Pitchers need enough innings, and the group needs enough pitchers.</div>`;
+  const size = rows[0].pool_size;
+  return `<div class="pct-legend"><span>POOR</span><span>AVERAGE</span><span>GREAT</span></div>
+  <div class="pct-grid">${rows.map(p => {
+    const c = pctColor(p.percentile);
+    return `<div class="pct-row"><div class="pct-label">${STATS[p.stat].label}</div>
+      <div class="pct-track"><div class="pct-fill" style="width:${p.percentile}%;background:${c};opacity:.35"></div>
+      <div class="pct-dot" style="left:${p.percentile}%;background:${c}">${p.percentile}</div></div>
+      <div class="pct-val">${f(p.stat, +p.value)}</div></div>`;
+  }).join("")}</div><div class="note">Compared with ${size.toLocaleString()} ${esc(pool)} pitchers. Higher is always better, so a 90 ERA percentile means a low ERA.</div>`;
+}
+
+async function playerView(id) {
+  const [p, seasons, log, pcts, teams] = await Promise.all([DB.player(id), DB.seasonsForPlayer(id), DB.gameLog(id), DB.percentiles(id), DB.teams()]);
+  if (!p) { app.innerHTML = `<div class="card empty">Player not found.</div>`; return; }
+  const team = teams.find(t => t.id === p.team_id) || {};
+  const tname = id => (teams.find(t => t.id === id) || {}).name || id;
+  seasons.sort((a, b) => a.season - b.season);
+  const years = seasons.map(s => s.season);
+  let season = years.includes(state.season) ? state.season : years[years.length - 1];
+  const pools = [...new Set(pcts.map(x => x.pool))];
+  if (!pools.includes(state.pool) && pools.length) state.pool = pools[0];
+
+  const career = {}; for (const k of ["app", "gs", "w", "l", "sv", "outs", "h", "r", "er", "bb", "so", "hr", "hbp", "bf", "ab", "pitches", "strikes"]) career[k] = sum(seasons, k);
+  const best = k => Math.min(...seasons.filter(s => (s.outs || 0) >= 30).map(s => rates(s)[k]).filter(v => v != null));
+  const stdRow = (s, label, isCareer) => { const r = rates(s); const lead = (k, v) => !isCareer && v === best(k) ? ` class="lead"` : "";
+    return `<tr><td>${label}</td><td>${s.team_id ? esc(tname(s.team_id)) : ""}</td><td>${s.app ?? ""}</td><td>${s.gs ?? ""}</td><td>${s.w ?? 0}-${s.l ?? 0}</td><td>${s.sv ?? 0}</td><td>${ip(s.outs)}</td>
+      <td>${s.h ?? ""}</td><td>${s.r ?? ""}</td><td>${s.er ?? ""}</td><td>${s.bb ?? ""}</td><td>${s.so ?? ""}</td><td>${s.hr ?? ""}</td><td>${s.bf ?? ""}</td>
+      <td${lead("era", r.era)}>${f("era", r.era)}</td><td${lead("fip", r.fip)}>${f("fip", r.fip)}</td><td${lead("whip", r.whip)}>${f("whip", r.whip)}</td></tr>`; };
+  const advRow = (s, label) => { const r = rates(s);
+    return `<tr><td>${label}</td><td>${f("k_pct", r.k_pct)}</td><td>${f("bb_pct", r.bb_pct)}</td><td>${f("k_bb_pct", r.k_bb_pct)}</td><td>${f("k9", r.k9)}</td><td>${f("bb9", r.bb9)}</td>
+      <td>${f("h9", r.h9)}</td><td>${f("hr9", r.hr9)}</td><td>${f("opp_avg", r.opp_avg)}</td><td>${s.pitches || "—"}</td><td>${f("strike_pct", r.strike_pct)}</td><td>${f("p_per_bf", r.p_per_bf)}</td>
+      <td>${s.pitches && s.outs ? (s.pitches / (s.outs / 3)).toFixed(1) : "—"}</td></tr>`; };
+
+  const cur = seasons.find(s => s.season === season) || {}; const cr = rates(cur);
+  const games = log.filter(l => l.season === season).sort((a, b) => (a.game_date || "").localeCompare(b.game_date || ""));
+  const glRows = games.map(l => {
+    const g = l.games || {}; const home = g.home_team_id === l.team_id; const opp = home ? g.away_name : g.home_name;
+    const us = home ? g.home_score : g.away_score, them = home ? g.away_score : g.home_score;
+    const res = us == null ? "" : `<span class="${us > them ? "w" : "l"}">${us > them ? "W" : "L"}</span> ${us}-${them}`;
+    return `<tr><td>${esc((l.game_date || "").slice(5).replace("-", "/"))}</td><td style="text-align:left">${home ? "" : "@ "}${esc(opp || "")}</td><td>${res}</td><td>${l.started ? "GS" : "RP"}</td><td>${l.decision || ""}</td>
+      <td>${ip(l.outs)}</td><td>${l.h}</td><td>${l.r}</td><td>${l.er}</td><td>${l.bb}</td><td>${l.so}</td><td>${l.hr}</td><td>${l.bf ?? ""}</td><td>${l.pitches ? `${l.pitches}-${l.strikes}` : "—"}</td></tr>`;
+  }).join("");
+
+  app.innerHTML = `${banner()}<a class="back" href="#${p.team_id === CFG.TEAM_ID ? "staff" : "t-" + esc(p.team_id)}">← ${esc(team.name || "Staff")} pitching</a>
+  <div class="card"><div class="phead"><div class="jersey">${esc(p.number || "–")}</div><div>
+    <h1 class="pname">${esc(p.name)}</h1>
+    <div class="pmeta">${[p.position, p.throws && `Throws <b>${esc(p.throws)}</b>`, p.class_year, p.height && `${esc(p.height)}${p.weight ? ", " + esc(p.weight) : ""}`, p.hometown].filter(Boolean).map(x => x.includes?.("<b>") ? x : esc(x)).join(" · ")}</div>
+    <div class="pmeta">${esc(team.name || "")}${team.level ? " · " + esc(team.level) : ""}${team.conference ? " · " + esc(team.conference) : ""}</div></div></div>
+    <div class="chips">${[["IP", ip(cur.outs)], ["ERA", f("era", cr.era)], ["FIP", f("fip", cr.fip)], ["WHIP", f("whip", cr.whip)], ["K%", f("k_pct", cr.k_pct)], ["BB%", f("bb_pct", cr.bb_pct)]]
+      .map(([k, v]) => `<div class="chip"><div class="v">${v}</div><div class="k">${season} ${k}</div></div>`).join("")}</div></div>
+
+  <div class="card"><h2>Percentile Rankings <span class="sub">${season}</span><div class="controls">
+    <select id="pseason">${years.slice().reverse().map(y => `<option ${y === season ? "selected" : ""}>${y}</option>`).join("")}</select>
+    <span class="seg" id="pool">${pools.map(x => `<button data-p="${esc(x)}" class="${x === state.pool ? "on" : ""}">${esc(x.replace(" (2021+)", " '21+"))}</button>`).join("")}</span></div></h2>
+    ${percentileBars(pcts, season, state.pool)}</div>
+
+  <div class="card"><h2>Standard Pitching</h2><div class="tscroll"><table class="stats"><thead><tr><th>Year</th><th style="text-align:left">Team</th><th>G</th><th>GS</th><th>W-L</th><th>SV</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>SO</th><th>HR</th><th>BF</th><th>ERA</th><th>FIP</th><th>WHIP</th></tr></thead>
+    <tbody>${seasons.map(s => stdRow(s, s.season)).join("")}</tbody><tfoot>${seasons.length > 1 ? stdRow(career, "Career", true) : ""}</tfoot></table></div>
+    <div class="note">Red marks his best season (min. 10 IP).</div></div>
+
+  <div class="card"><h2>Advanced Pitching</h2><div class="tscroll"><table class="stats"><thead><tr><th>Year</th><th>K%</th><th>BB%</th><th>K-BB%</th><th>K/9</th><th>BB/9</th><th>H/9</th><th>HR/9</th><th>Opp AVG</th><th>Pitches</th><th>Strike%</th><th>P/PA</th><th>P/IP</th></tr></thead>
+    <tbody>${seasons.map(s => advRow(s, s.season)).join("")}</tbody><tfoot>${seasons.length > 1 ? advRow(career, "Career") : ""}</tfoot></table></div></div>
+
+  <div class="card"><h2>Game Log <span class="sub">${season}</span></h2><div class="tscroll"><table class="stats" id="glog"><thead><tr><th>Date</th><th style="text-align:left">Opponent</th><th>Result</th><th>Role</th><th>Dec</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>SO</th><th>HR</th><th>BF</th><th>P-S</th></tr></thead>
+    <tbody>${glRows || `<tr><td colspan="14" class="empty">No box scores for ${season}.</td></tr>`}</tbody></table></div></div>`;
+
+  document.getElementById("pseason").onchange = e => { state.season = +e.target.value; playerView(id); };
+  document.querySelectorAll("#pool button").forEach(b => b.onclick = () => { state.pool = b.dataset.p; playerView(id); });
+  sortable(document.getElementById("glog"));
+}
+
+const pHash = id => "p-" + id.replace(":", "--");
+async function route() {
+  const h = location.hash.slice(1) || "staff";
+  const opp = h === "opponents" || h.startsWith("t-");
+  document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", (a.dataset.tab === "opponents") === opp));
+  try {
+    if (h.startsWith("p-")) await playerView(h.slice(2).replace("--", ":"));
+    else if (h.startsWith("t-")) await staffView(h.slice(2));
+    else if (h === "opponents") await opponentsView();
+    else await staffView();
+    window.scrollTo(0, 0);
+  } catch (err) {
+    console.error(err);
+    app.innerHTML = `<div class="card"><b>Something went wrong loading the stats.</b><div class="note">${esc(err.message || err)}</div></div>`;
+  }
+}
+window.addEventListener("hashchange", route);
+initDb().then(route).catch(err => { app.innerHTML = `<div class="card">Couldn't reach the database: ${esc(err.message || err)}</div>`; });
+</script>
+</body>
+</html>

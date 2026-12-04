@@ -1,0 +1,36 @@
+{
+  "_help": "Teams the daily job tracks. Cleary's box scores are crawled game by game. Opponents get their full-season stats from their own stats page (stats_url, {season} = 2026 style, {label} = 2025-26 style). Opponents found on Cleary's schedule are added automatically; fill in level/stats_url here to include them in percentiles.",
+  "cleary": {
+    "name": "Cleary",
+    "level": "NAIA",
+    "conference": "WHAC",
+    "platform": "presto",
+    "stats_site": "https://www.clearycougars.com",
+    "presto_slug": "clearymi",
+    "schedule_url": "https://www.clearycougars.com/sports/bsb/{label}/schedule",
+    "roster_url": "https://www.clearycougars.com/sports/bsb/{label}/roster",
+    "is_cleary": true
+  },
+  "opponents": {
+    "lawrence-tech": {"name": "Lawrence Tech", "level": "NAIA", "conference": "WHAC", "platform": "sidearm",
+                      "stats_url": "https://ltuathletics.com/sports/baseball/stats/{season}"},
+    "concordia-mi": {"name": "Concordia (MI)", "level": "NAIA", "conference": "WHAC", "platform": "sidearm",
+                      "stats_url": "https://athletics.concordia.edu/sports/baseball/stats/{season}"},
+    "cornerstone-mi": {"name": "Cornerstone (MI)", "level": "NAIA", "conference": "WHAC", "platform": "sidearm",
+                      "stats_url": "https://cugoldeneagles.com/sports/baseball/stats/{season}"}
+  },
+  "aliases": {
+    "_help": "Box-score team names that should map to a team id above",
+    "Cleary (MI)": "cleary", "Cleary (Mich.)": "cleary", "Cleary": "cleary",
+    "Lawrence Tech": "lawrence-tech", "Lawrence Technological": "lawrence-tech",
+    "Concordia (MI)": "concordia-mi", "Concordia (Mich.)": "concordia-mi",
+    "Cornerstone (MI)": "cornerstone-mi", "Cornerstone (Mich.)": "cornerstone-mi"
+  },
+  "settings": {
+    "seasons_to_backfill": [2022, 2023, 2024, 2025, 2026],
+    "refresh_window": {"start": "02-01", "end": "06-30"},
+    "percentile_min_ip": 10,
+    "player_page_min_ip": 1,
+    "playoff_pool_seasons": [2021, 2022, 2023, 2024, 2025, 2026]
+  }
+}
