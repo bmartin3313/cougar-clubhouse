@@ -13,11 +13,9 @@ class Store:
         self.dry_run = dry_run or not os.environ.get("SUPABASE_URL")
         self.url = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
         key = os.environ.get("SUPABASE_SERVICE_KEY", "")
-        self.headers = {
-            "apikey": key,
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
-        }
+        self.headers = {"apikey": key, "Content-Type": "application/json"}
+        if key.startswith("eyJ"):  # legacy JWT keys also go in Authorization; new sb_secret_ keys must not
+            self.headers["Authorization"] = f"Bearer {key}"
         self.out = {}
 
     def upsert(self, table, rows, on_conflict):

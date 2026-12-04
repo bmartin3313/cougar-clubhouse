@@ -194,6 +194,14 @@ alter table percentiles               enable row level security;
 alter table chart_uploads             enable row level security;
 alter table inhouse_pitches           enable row level security;
 
+-- The website (anon) can read; the daily job (service_role) can do everything.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on all tables in schema public to anon, authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select on tables to anon, authenticated;
+alter default privileges in schema public grant all on tables to service_role;
+
 do $$
 declare t text;
 begin

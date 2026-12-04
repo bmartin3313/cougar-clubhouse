@@ -12,8 +12,8 @@ Baseball Reference meets Baseball Savant, for Cleary Baseball and its opponents.
 1. **Supabase**: create a project named `cougar-clubhouse`. Open SQL Editor, paste `supabase/schema.sql`, and click Run.
 2. **GitHub secrets** (repo > Settings > Secrets and variables > Actions):
    - `SUPABASE_URL`: Supabase > Settings > API > Project URL
-   - `SUPABASE_SERVICE_KEY`: Supabase > Settings > API > `service_role` key (keep this one secret)
-3. **Website keys**: put the Project URL and the `anon` key in `site/config.js`. The anon key is fine to publish, because it can only read.
+   - `SUPABASE_SERVICE_KEY`: Supabase > Settings > API > secret key (sb_secret_..., keep this one private)
+3. **Website keys**: put the Project URL and the publishable key (sb_publishable_...) in `site/config.js`. The anon key is fine to publish, because it can only read.
 4. **GitHub Pages**: repo > Settings > Pages > Source: **GitHub Actions**.
 5. **First load**: Actions > *Daily stats refresh* > Run workflow > mode **backfill**. This pulls the 2022 through 2026 seasons.
 
